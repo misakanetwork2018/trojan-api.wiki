@@ -8,9 +8,10 @@
 | 参数名      | 类型     | 是否必须     | 说明     |
 | ---------- | :-----------:  | :-----------: | ----------- |
 | pass     | string     | 是     | 密码     |
-| ip_limit | int | 否 | 限制客户端IP连接数 |
-| upload_speed_limit | int | 否 | 限制上传速度 |
-| download_speed_limit | int | 否 | 限制下载速度 |
+| id     | int     | 否     | ID号，方便对接网站业务     |
+| ip_limit | int | 是 | 限制客户端IP连接数 |
+| upload_speed_limit | int | 是 | 限制上传速度 |
+| download_speed_limit | int | 是 | 限制下载速度 |
 
 - 返回值示例
 ```
@@ -27,19 +28,25 @@
 
 | 参数名      | 类型     | 是否必须     | 说明     |
 | ---------- | :-----------:  | :-----------: | ----------- |
-| pass     | string     | 是     | 密码     |
+| pass     | string     | 否     | 密码     |
+| id     | int     | 否     | ID号     |
+
+**注意：pass和id必须提供其中一个**
 
 - 返回值示例
 ```
 {
     "msg": "",
     "success": true,
-    "transfer": 0
+    "transfer": {
+        "upload": 0,
+        "download": 0
+    }
 }
 ```
 **特别说明：每次删除端口时都会返回最后一次递增流量，且流量会被重置，因此执行流量统计时请务必调用该接口然后重建端口**
 
-## 端口信息列表
+## 用户列表
 - 路径: /list
 - 方法: GET
 - 返回值示例
@@ -47,29 +54,53 @@
 {
     "data": [
         {
-            "server_port": "8888",
-            "password": "123456",
-            "method": "aes-128-gcm"
+            "id": 1,
+            "target_hash": "f8cdb04495ded47615258f9dc6a3f4707fd2405434fefc3cbf4ef4e6",
+            "upload_traffic": 0,
+            "download_traffic": 0,
+            "upload_speed": 0,
+            "download_speed": 0,
+            "upload_speed_limit": 0,
+            "download_speed_limit": 30000,
+            "ip_limit": 3
         }
     ],
     "success": true
 }
 ```
-**特别说明：该列表只展示服务器端口、密码以及加密方式这三种信息，其他信息不会显示，但不代表没有设置其他信息！**
+**特别说明：通过该接口获取的流量为递增流量，但建议一段时间后重建端口以真正重置流量。**
 
-## 端口流量列表
-- 路径: /traffic
+## 获取用户信息
+- 路径: /user
 - 方法: GET
+- 参数如下
+
+| 参数名      | 类型     | 是否必须     | 说明     |
+| ---------- | :-----------:  | :-----------: | ----------- |
+| pass     | string     | 否     | 密码     |
+| id     | int     | 否     | ID号     |
+
+**注意：pass和id必须提供其中一个**
+
 - 返回值示例
 ```
 {
     "data": {
-        "8888": 0
+        "id": 1,
+        "target_hash": "f8cdb04495ded47615258f9dc6a3f4707fd2405434fefc3cbf4ef4e6",
+        "upload_traffic": 0,
+        "download_traffic": 0,
+        "upload_speed": 0,
+        "download_speed": 0,
+        "upload_speed_limit": 0,
+        "download_speed_limit": 30000,
+        "ip_limit": 3
     },
+    "msg": "",
     "success": true
 }
 ```
-**特别说明：严格意义上来说这是键值对而不是list，通过该接口获取的流量为递增流量，但建议一段时间后重建端口以真正重置流量。**
+**特别说明：通过该接口获取的流量为递增流量，但建议一段时间后重建端口以真正重置流量。**
 
 ## 服务器信息
 - 路径: /status
@@ -85,15 +116,3 @@
 }
 ```
 传统艺能了，这个没什么好说的
-
-## 重启
-- 路径: /reboot
-- 方法: POST
-- 返回值示例
-```
-{
-    "msg": "",
-    "success": true
-}
-```
-**特别说明：该接口仅用于systemd下管理的进程，若非systemd管理，则重启会失败。重启需要root权限（若为系统进程），否则会失败。重启会导致流量信息丢失，请谨慎操作！**
